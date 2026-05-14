@@ -1,0 +1,59 @@
+---
+- name: Run my app in Docker
+  hosts: server
+
+  vars:
+    app_dir: "/myapp"
+    container_name: "myapp-1"
+
+  tasks:
+    - name: Create dir
+      become: yes
+      ansible.builtin.file:
+        path: "{{ app_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Copy src
+      copy:
+        src: ../Task2/
+        dest: "{{ app_dir }}"
+      register: copy_res
+
+    - name: Build Docker image
+      community.docker.docker_image:
+        name: myapp
+        tag: latest
+        source: build
+        build:
+          path: "{{ app_dir }}/"
+          dockerfile: Dockerfile
+        force_source: "{{ copy_res.changed }}"
+
+    - name: Run Docker container
+      community.docker.docker_container:
+        name: "{{ container_name }}"
+        image: myapp:latest
+        state: started
+        detach: true
+        cleanup: false
+
+    - name: Inspect container
+      community.docker.docker_container_info:
+        name: "{{ container_name }}"
+      register: cont_info
+      until: not cont_info.container.State.Running
+      retries: 5
+      delay: 2
+
+    - name: Print ExitCode
+      ansible.builtin.debug:
+        msg: "Контейнер завершил работу с ExitCode: {{ cont_info.container.State.ExitCode }}"
+
+    - name: Get logs
+      command: docker logs "{{ container_name }}"
+      register: docker_logs
+
+    - name: Print logs
+      debug:
+        var: docker_logs.stdout_lines
