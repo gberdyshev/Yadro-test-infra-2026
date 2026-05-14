@@ -3,7 +3,7 @@
 
 # Задание 1.
 
-В задании был изменен ресурс на "https://tools-httpstatus.pickup-services.com"
+В задании был изменен ресурс для запросов на "https://tools-httpstatus.pickup-services.com" (т.к. предложенный не отвечает).
 
 # Задание 2
 
@@ -22,6 +22,3 @@
 В случае исключения - код выхода 1:
 
 ![](./images/image2.png)
-
-
-
